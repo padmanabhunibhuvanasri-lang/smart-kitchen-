@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍳 Recipe Finder</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #fff3db;
+    text-align: center;
+}
+
+.container {
+    width: 90%;
+    max-width: 900px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+input {
+    padding: 10px;
+    width: 60%;
+}
+
+button {
+    padding: 10px;
+    background: orange;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+ul, ol {
+    text-align: left;
+}
+
+li {
+    margin-bottom: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>🥘 Recipe Finder</h1>
+
+<input type="text" id="input" placeholder="Enter recipe (e.g. biryani, cake)">
+<button onclick="searchRecipe()">Search</button>
+
+<h2 id="title"></h2>
+<p id="time"></p>
+
+<h3>🧂 Ingredients</h3>
+<ul id="ingredients"></ul>
+
+<h3>📝 Step-by-Step Method</h3>
+<ol id="steps"></ol>
+
+<p id="error" style="color:red;"></p>
+</div>
+
+<script>
+
+const recipes = [
+{
+name:"lemon rice",
+time:"20 mins",
+ingredients:["rice","lemon","peanuts","mustard seeds"],
+steps:[
+"Cook rice and let it cool.",
+"Heat oil and add mustard seeds and peanuts.",
+"Add curry leaves and green chili.",
+"Add cooked rice and mix well.",
+"Squeeze fresh lemon juice.",
+"Mix and serve."
+]
+},
+
+{
+name:"curd rice",
+time:"15 mins",
+ingredients:["rice","curd","salt"],
+steps:[
+"Cook rice and cool slightly.",
+"Add curd and mix well.",
+"Add salt to taste.",
+"Prepare tempering with mustard seeds.",
+"Mix and serve chilled."
+]
+},
+
+{
+name:"aloo fry",
+time:"25 mins",
+ingredients:["potatoes","oil","spices"],
+steps:[
+"Peel and chop potatoes.",
+"Heat oil in pan.",
+"Add potatoes and fry.",
+"Add spices and mix.",
+"Cook until crispy.",
+"Serve hot."
+]
+},
+
+{
+name:"vegetable curry",
+time:"30 mins",
+ingredients:["mixed vegetables","onion","tomato","spices"],
+steps:[
+"Heat oil and sauté onions.",
+"Add tomatoes and cook.",
+"Add vegetables and mix.",
+"Add spices and water.",
+"Cook until vegetables are soft.",
+"Serve hot."
+]
+},
+
+{
+name:"egg fried rice",
+time:"20 mins",
+ingredients:["rice","egg","vegetables"],
+steps:[
+"Scramble eggs in pan.",
+"Add vegetables and sauté.",
+"Add cooked rice.",
+"Mix well with soy sauce.",
+"Cook for 3 minutes.",
+"Serve hot."
+]
+},
+
+{
+name:"idli",
+time:"30 mins",
+ingredients:["idli batter"],
+steps:[
+"Pour batter into idli molds.",
+"Steam for 10–12 minutes.",
+"Remove and cool slightly.",
+"Serve with chutney."
+]
+},
+
+{
+name:"vada pav",
+time:"25 mins",
+ingredients:["potato","bread","spices"],
+steps:[
+"Prepare potato filling.",
+"Shape into balls.",
+"Dip in batter and fry.",
+"Place in bun.",
+"Serve with chutney."
+]
+},
+
+{
+name:"pasta",
+time:"25 mins",
+ingredients:["pasta","sauce","vegetables"],
+steps:[
+"Boil pasta in water.",
+"Heat sauce in pan.",
+"Add vegetables and cook.",
+"Add pasta and mix.",
+"Serve hot."
+]
+},
+
+{
+name:"tomato soup",
+time:"20 mins",
+ingredients:["tomatoes","salt","pepper"],
+steps:[
+"Boil tomatoes.",
+"Blend into smooth puree.",
+"Cook puree in pan.",
+"Add salt and pepper.",
+"Serve hot."
+]
+},
+
+{
+name:"corn soup",
+time:"20 mins",
+ingredients:["corn","water","salt"],
+steps:[
+"Boil corn in water.",
+"Blend half of corn.",
+"Cook mixture in pan.",
+"Add salt and pepper.",
+"Serve hot."
+]
+},
+
+{
+name:"chicken fry",
+time:"35 mins",
+ingredients:["chicken","spices","oil"],
+steps:[
+"Marinate chicken with spices.",
+"Heat oil in pan.",
+"Add chicken pieces.",
+"Cook until crispy.",
+"Serve hot."
+]
+},
+
+{
+name:"fish curry",
+time:"40 mins",
+ingredients:["fish","spices","tamarind"],
+steps:[
+"Prepare tamarind water.",
+"Cook spices in oil.",
+"Add fish pieces.",
+"Add tamarind water.",
+"Cook until done.",
+"Serve hot."
+]
+},
+
+{
+name:"egg dosa",
+time:"15 mins",
+ingredients:["dosa batter","egg"],
+steps:[
+"Spread dosa batter on pan.",
+"Break egg on dosa.",
+"Spread evenly.",
+"Cook until crispy.",
+"Serve hot."
+]
+},
+
+{
+name:"banana shake",
+time:"5 mins",
+ingredients:["banana","milk","sugar"],
+steps:[
+"Add banana to blender.",
+"Add milk and sugar.",
+"Blend until smooth.",
+"Serve chilled."
+]
+},
+
+{
+name:"fruit salad",
+time:"10 mins",
+ingredients:["fruits","honey"],
+steps:[
+"Chop fruits into small pieces.",
+"Add honey.",
+"Mix well.",
+"Serve fresh."
+]
+},
+
+{
+name:"chicken biryani",
+time:"60 mins",
+ingredients:["chicken","rice","spices"],
+steps:[
+"Marinate chicken.",
+"Cook onions and spices.",
+"Add chicken and cook.",
+"Add rice and water.",
+"Cook until done.",
+"Serve hot."
+]
+},
+
+{
+name:"veg pulao",
+time:"30 mins",
+ingredients:["rice","vegetables","spices"],
+steps:[
+"Heat oil and add spices.",
+"Add vegetables.",
+"Add rice and water.",
+"Cook until done.",
+"Serve hot."
+]
+},
+
+{
+name:"dal fry",
+time:"25 mins",
+ingredients:["dal","spices","oil"],
+steps:[
+"Cook dal in cooker.",
+"Prepare tempering.",
+"Add to dal.",
+"Cook for 5 minutes.",
+"Serve hot."
+]
+},
+
+{
+name:"chapati",
+time:"20 mins",
+ingredients:["flour","water"],
+steps:[
+"Knead dough.",
+"Roll into circles.",
+"Cook on pan.",
+"Serve hot."
+]
+},
+{
+name:"gongura pachadi",
+time:"30 mins",
+ingredients:["gongura leaves","red chilies","garlic","oil"],
+steps:[
+"Wash and dry gongura leaves.",
+"Heat oil and sauté gongura leaves until soft.",
+"Fry red chilies and garlic separately.",
+"Grind everything into a coarse paste.",
+"Add salt and mix well.",
+"Serve with hot rice."
+]
+},
+
+{
+name:"pappu charu",
+time:"35 mins",
+ingredients:["toor dal","tamarind","tomato","spices"],
+steps:[
+"Cook toor dal until soft.",
+"Prepare tamarind juice.",
+"Heat oil and add mustard seeds.",
+"Add tomatoes and cook.",
+"Add tamarind juice and dal.",
+"Boil for few minutes and serve."
+]
+},
+
+{
+name:"pesarattu",
+time:"25 mins",
+ingredients:["green gram","ginger","green chili"],
+steps:[
+"Soak green gram for 6 hours.",
+"Grind with ginger and chili.",
+"Spread batter on tawa like dosa.",
+"Cook both sides.",
+"Serve with chutney."
+]
+},
+
+{
+name:"upma pesarattu",
+time:"30 mins",
+ingredients:["green gram batter","upma"],
+steps:[
+"Prepare pesarattu batter.",
+"Spread on tawa.",
+"Add upma on top.",
+"Fold and cook.",
+"Serve hot."
+]
+},
+
+{
+name:"royyala iguru",
+time:"40 mins",
+ingredients:["prawns","onion","spices"],
+steps:[
+"Clean prawns properly.",
+"Heat oil and sauté onions.",
+"Add spices and cook.",
+"Add prawns and mix.",
+"Cook until thick gravy forms.",
+"Serve hot."
+]
+},
+
+{
+name:"natukodi pulusu",
+time:"60 mins",
+ingredients:["country chicken","onion","spices"],
+steps:[
+"Heat oil and fry onions.",
+"Add spices and cook.",
+"Add chicken pieces.",
+"Cook with water.",
+"Simmer until tender.",
+"Serve hot with rice."
+]
+},
+
+{
+name:"bendakaya fry",
+time:"25 mins",
+ingredients:["ladies finger","oil","spices"],
+steps:[
+"Wash and cut ladies finger.",
+"Heat oil in pan.",
+"Add bhindi and fry.",
+"Add spices and mix.",
+"Cook until crispy.",
+"Serve hot."
+]
+},
+
+{
+name:"dosakaya pappu",
+time:"30 mins",
+ingredients:["yellow cucumber","dal","green chili"],
+steps:[
+"Cook dal until soft.",
+"Add chopped cucumber.",
+"Add green chili and salt.",
+"Cook until soft.",
+"Prepare tempering and mix.",
+"Serve hot."
+]
+},
+
+{
+name:"gutti vankaya kura",
+time:"40 mins",
+ingredients:["brinjal","peanut","spices"],
+steps:[
+"Prepare masala stuffing.",
+"Slit brinjals and stuff.",
+"Heat oil and place brinjals.",
+"Cook slowly with lid.",
+"Add little water if needed.",
+"Serve hot."
+]
+},
+
+{
+name:"ulava charu",
+time:"50 mins",
+ingredients:["horse gram","spices"],
+steps:[
+"Soak horse gram overnight.",
+"Boil until soft.",
+"Extract thick juice.",
+"Add spices and boil.",
+"Serve hot with cream."
+]
+},
+
+{
+name:"ragi sangati",
+time:"30 mins",
+ingredients:["ragi flour","rice"],
+steps:[
+"Cook rice in water.",
+"Add ragi flour slowly.",
+"Mix continuously.",
+"Cook until thick.",
+"Serve with curry."
+]
+},
+
+{
+name:"kodi vepudu",
+time:"35 mins",
+ingredients:["chicken","spices","curry leaves"],
+steps:[
+"Marinate chicken.",
+"Heat oil and add curry leaves.",
+"Add chicken and cook.",
+"Fry until dry.",
+"Serve hot."
+]
+},
+
+{
+name:"chepala pulusu",
+time:"45 mins",
+ingredients:["fish","tamarind","spices"],
+steps:[
+"Prepare tamarind juice.",
+"Cook spices in oil.",
+"Add fish pieces.",
+"Cook gently.",
+"Simmer until thick.",
+"Serve hot."
+]
+},
+
+{
+name:"mamidikaya pappu",
+time:"30 mins",
+ingredients:["raw mango","dal","green chili"],
+steps:[
+"Cook dal.",
+"Add raw mango pieces.",
+"Add chili and salt.",
+"Cook well.",
+"Add tempering.",
+"Serve hot."
+]
+},
+
+{
+name:"boorelu",
+time:"40 mins",
+ingredients:["chana dal","jaggery","rice batter"],
+steps:[
+"Prepare sweet stuffing.",
+"Make small balls.",
+"Dip in batter.",
+"Deep fry.",
+"Serve hot."
+]
+},
+
+{
+name:"pootharekulu",
+time:"45 mins",
+ingredients:["rice paper","sugar","ghee"],
+steps:[
+"Prepare thin rice sheets.",
+"Apply ghee and sugar.",
+"Fold carefully.",
+"Serve as sweet."
+]
+},
+
+{
+name:"ariselu",
+time:"40 mins",
+ingredients:["rice flour","jaggery","oil"],
+steps:[
+"Prepare jaggery syrup.",
+"Mix with rice flour.",
+"Shape into discs.",
+"Deep fry.",
+"Serve."
+]
+},
+
+{
+name:"punugulu",
+time:"20 mins",
+ingredients:["dosa batter","onion","chili"],
+steps:[
+"Add onion and chili to batter.",
+"Heat oil.",
+"Drop small portions.",
+"Fry until golden.",
+"Serve hot."
+]
+},
+
+{
+name:"paneer tikka",
+time:"30 mins",
+ingredients:["paneer","curd","spices"],
+steps:[
+"Marinate paneer.",
+"Place on skewers.",
+"Grill or bake.",
+"Serve hot."
+]
+},
+
+{
+name:"spring dosa",
+time:"20 mins",
+ingredients:["dosa batter","vegetables"],
+steps:[
+"Prepare vegetable filling.",
+"Spread dosa batter.",
+"Add filling.",
+"Roll dosa.",
+"Serve hot."
+]
+},
+
+{
+name:"gobi fry",
+time:"25 mins",
+ingredients:["cauliflower","spices"],
+steps:[
+"Boil cauliflower slightly.",
+"Heat oil and add spices.",
+"Add gobi and fry.",
+"Cook until crispy.",
+"Serve hot."
+]
+},
+
+{
+name:"chilli chicken",
+time:"35 mins",
+ingredients:["chicken","sauce","spices"],
+steps:[
+"Fry chicken pieces.",
+"Prepare sauce.",
+"Mix chicken with sauce.",
+"Cook for few minutes.",
+"Serve hot."
+]
+},
+
+{
+name:"manchurian",
+time:"30 mins",
+ingredients:["vegetable balls","sauce"],
+steps:[
+"Fry veg balls.",
+"Prepare sauce.",
+"Mix together.",
+"Cook for 5 minutes.",
+"Serve hot."
+]
+},
+
+{
+name:"bread omelette",
+time:"10 mins",
+ingredients:["bread","egg"],
+steps:[
+"Prepare egg mixture.",
+"Dip bread in egg.",
+"Cook on pan.",
+"Flip and cook.",
+"Serve hot."
+]
+},
+
+{
+name:"curd chicken",
+time:"40 mins",
+ingredients:["chicken","curd","spices"],
+steps:[
+"Marinate chicken in curd.",
+"Cook in pan.",
+"Add spices.",
+"Cook until done.",
+"Serve hot."
+]
+},
+
+{
+name:"carrot halwa",
+time:"45 mins",
+ingredients:["carrot","milk","sugar"],
+steps:[
+"Grate carrots.",
+"Cook in milk.",
+"Add sugar.",
+"Cook until thick.",
+"Serve hot."
+]
+},
+
+{
+name:"rasam",
+time:"20 mins",
+ingredients:["tamarind","spices"],
+steps:[
+"Prepare tamarind water.",
+"Add spices.",
+"Boil for 10 minutes.",
+"Serve hot."
+]
+},
+
+{
+name:"pani puri",
+time:"30 mins",
+ingredients:["puri","potato","water"],
+steps:[
+"Prepare filling.",
+"Fill puris.",
+"Add flavored water.",
+"Serve immediately."
+]
+},
+
+{
+name:"bhel puri",
+time:"15 mins",
+ingredients:["puffed rice","chutney"],
+steps:[
+"Mix puffed rice.",
+"Add chutneys.",
+"Mix well.",
+"Serve fresh."
+]
+},
+
+{
+name:"pancakes",
+time:"20 mins",
+ingredients:["1 cup flour","1 egg","1 cup milk","2 tbsp sugar"],
+steps:[
+"Take a large bowl and add flour, sugar, and a pinch of salt.",
+"Crack an egg into the bowl and mix well.",
+"Slowly pour milk while mixing to form a smooth batter.",
+"Heat a non-stick pan and lightly grease it.",
+"Pour a ladle of batter and cook until bubbles appear.",
+"Flip and cook the other side until golden brown.",
+"Serve hot with honey or syrup."
+]
+},
+
+{
+name:"fried rice",
+time:"25 mins",
+ingredients:["2 cups cooked rice","1 cup vegetables","2 tbsp soy sauce"],
+steps:[
+"Heat oil in a pan and add chopped garlic.",
+"Add vegetables like carrot, beans, and capsicum.",
+"Stir fry on high flame for 3–4 minutes.",
+"Add cooked rice and mix well.",
+"Pour soy sauce and sprinkle salt and pepper.",
+"Stir continuously for 5 minutes.",
+"Serve hot."
+]
+},
+
+{
+name:"masala dosa",
+time:"40 mins",
+ingredients:["Dosa batter","3 boiled potatoes","1 onion","spices"],
+steps:[
+"Heat oil and add mustard seeds and curry leaves.",
+"Add sliced onions and sauté until golden.",
+"Add turmeric and mashed potatoes.",
+"Mix well and cook for 5 minutes.",
+"Spread dosa batter on hot pan in circular shape.",
+"Add potato filling in center.",
+"Fold dosa and serve with chutney."
+]
+},
+
+{
+name:"veg biryani",
+time:"50 mins",
+ingredients:["2 cups rice","mixed vegetables","spices"],
+steps:[
+"Heat oil and fry sliced onions until golden brown.",
+"Add ginger garlic paste and sauté.",
+"Add chopped vegetables and cook for 5 minutes.",
+"Add biryani masala and mix well.",
+"Add soaked rice and water.",
+"Cover and cook until rice is soft.",
+"Garnish with coriander and serve hot."
+]
+},
+
+{
+name:"chocolate cake",
+time:"60 mins",
+ingredients:["1 cup flour","½ cup cocoa powder","2 eggs","1 cup sugar"],
+steps:[
+"Preheat oven to 180°C.",
+"Mix flour, cocoa powder, and baking soda.",
+"Add eggs, sugar, milk, and oil.",
+"Mix into smooth batter.",
+"Pour into baking tray.",
+"Bake for 30–35 minutes.",
+"Cool and serve."
+]
+},
+
+{
+name:"omelette",
+time:"10 mins",
+ingredients:["2 eggs","onion","chili"],
+steps:[
+"Break eggs into a bowl and beat well.",
+"Add chopped onions and green chili.",
+"Heat oil in a pan.",
+"Pour egg mixture.",
+"Cook until set and flip.",
+"Serve hot."
+]
+},
+
+{
+name:"poha",
+time:"15 mins",
+ingredients:["poha","onion","peanuts"],
+steps:[
+"Wash poha and keep aside.",
+"Heat oil and fry peanuts.",
+"Add onions and sauté.",
+"Add poha, salt, turmeric.",
+"Mix well and cook for 3 minutes.",
+"Serve with lemon."
+]
+},
+
+{
+name:"upma",
+time:"20 mins",
+ingredients:["rava","vegetables"],
+steps:[
+"Roast rava and keep aside.",
+"Heat oil and add mustard seeds.",
+"Add vegetables and sauté.",
+"Add water and bring to boil.",
+"Add rava slowly while stirring.",
+"Cook till soft and serve."
+]
+},
+
+{
+name:"paneer curry",
+time:"35 mins",
+ingredients:["paneer","tomato","spices"],
+steps:[
+"Heat oil and sauté onions.",
+"Add tomato puree and cook.",
+"Add spices and mix.",
+"Add paneer cubes.",
+"Cook for 10 minutes.",
+"Serve hot with roti."
+]
+},
+
+{
+name:"chicken curry",
+time:"50 mins",
+ingredients:["chicken","onion","spices"],
+steps:[
+"Heat oil and fry onions.",
+"Add ginger garlic paste.",
+"Add chicken pieces and cook.",
+"Add spices and water.",
+"Cook until chicken is tender.",
+"Serve hot."
+]
+},
+
+// 👉 Remaining recipes (short but still step-by-step)
+{
+name:"tea",
+time:"5 mins",
+ingredients:["water","tea leaves","milk"],
+steps:[
+"Boil water with tea leaves.",
+"Add milk and sugar.",
+"Boil for 2 minutes.",
+"Strain and serve."
+]
+},
+
+{
+name:"coffee",
+time:"5 mins",
+ingredients:["coffee","milk"],
+steps:[
+"Boil milk.",
+"Add coffee powder and sugar.",
+"Mix well and serve hot."
+]
+},
+
+{
+name:"salad",
+time:"10 mins",
+ingredients:["vegetables"],
+steps:[
+"Chop vegetables.",
+"Add salt and lemon.",
+"Mix well and serve fresh."
+]
+},
+
+{
+name:"maggi",
+time:"5 mins",
+ingredients:["maggi noodles"],
+steps:[
+"Boil water.",
+"Add noodles and tastemaker.",
+"Cook for 2 minutes.",
+"Serve hot."
+]
+},
+
+{
+name:"sandwich",
+time:"10 mins",
+ingredients:["bread","vegetables"],
+steps:[
+"Apply butter on bread.",
+"Add vegetables.",
+"Close sandwich and serve."
+]
+},
+
+{
+name:"pizza",
+time:"30 mins",
+ingredients:["pizza base","cheese"],
+steps:[
+"Spread sauce on base.",
+"Add toppings and cheese.",
+"Bake for 15 minutes.",
+"Serve hot."
+]
+},
+
+{
+name:"burger",
+time:"25 mins",
+ingredients:["bun","patty"],
+steps:[
+"Cook patty.",
+"Place inside bun.",
+"Add veggies and sauce.",
+"Serve."
+]
+}
+
+];
+
+function searchRecipe(){
+
+let input = document.getElementById("input").value.toLowerCase();
+
+let recipe = recipes.find(r => r.name.includes(input));
+
+if(recipe){
+
+document.getElementById("title").innerText = recipe.name;
+document.getElementById("time").innerText = "⏲️ Time: " + recipe.time;
+
+let ing = document.getElementById("ingredients");
+ing.innerHTML = "";
+recipe.ingredients.forEach(i=>{
+    let li = document.createElement("li");
+    li.innerText = i;
+    ing.appendChild(li);
+});
+
+let st = document.getElementById("steps");
+st.innerHTML = "";
+recipe.steps.forEach(s=>{
+    let li = document.createElement("li");
+    li.innerText = s;
+    st.appendChild(li);
+});
+
+document.getElementById("error").innerText = "";
+
+}else{
+document.getElementById("error").innerText = "Recipe not found!";
+}
+
+}
+
+</script>
+
+</body>
+</html>
